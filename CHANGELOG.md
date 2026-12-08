@@ -1,11 +1,16 @@
 # Registro de alterações — life.intelligence
 
+## 2026-12-08 — v6.3 (planos e termos)
+- Planos: Essencial (grátis, com limites) e Pro (mensal R$19,90, trimestral R$49,90, anual R$159,90) + 7 dias de teste do Pro.
+- Recursos Pro: Dívidas, Treino, Reuniões, Bancos, resumo/conquistas/revisão da Evolução, hábitos/notas/diário/despesas ilimitados.
+- Limites no Essencial: 3 hábitos, 10 notas, 10 diários, 10 despesas.
+- Nova aba Planos, selo PRO nas abas bloqueadas, Termos de Uso e Política de Privacidade (aceite no cadastro).
+- Firestore: coleção assinaturas/{uid} (leitura só do dono, escrita só pelo Console). Regra publicada.
+- Para desfazer: restaurar o index.html do commit v6.2 (Commits > Browse files). Regras antigas: Firebase > Regras > histórico.
+- Para ativar um cliente: ver ATIVACAO.md. Links de pagamento: constante PAGAMENTO no começo do script (vazios = botão "Em breve").
+
 ## 2026-12-08 — v6.2
-- Evolução: resumo dos últimos 7 dias, conquistas e lembretes automáticos ao abrir.
-- Corrigido: valor da renda no centro do gráfico do Início.
-- PWA: ícones, sw.js v2 e manifest com caminhos relativos (GitHub Pages usa subpasta).
-- Para desfazer: Commits > escolher o commit anterior > Browse files > restaurar index.html.
+- Evolução: resumo de 7 dias, conquistas, lembretes automáticos. Ícones PWA, sw.js v2, manifest relativo. Renda no gráfico do Início.
 
 ## 2026-12-08 — v6.1
-- Tema preto e branco com detalhe laranja (fonte Geist). Nova aba Evolução.
-- Corrigido: pergunta de renda repetida; aviso claro quando o Firebase não carrega.
+- Tema preto e branco com detalhe laranja (Geist). Aba Evolução. Correção da pergunta de renda repetida.

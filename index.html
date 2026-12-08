@@ -798,6 +798,37 @@
   .badge{font-family:var(--mono);font-size:.7rem;padding:7px 12px;border:1px solid var(--border);border-radius:999px;color:var(--muted)}
   .badge.on{color:var(--text);border-color:var(--text)}
   .badge.on::before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;background:var(--accent);border-radius:1px}
+  #modalTermos,#modalPrivacidade{z-index:10001}
+  .legal{max-width:560px;max-height:82vh;overflow-y:auto}
+  .legal h3{font-size:.95rem;margin:18px 0 6px;font-weight:600}
+  .legal p,.legal li{font-size:.84rem;line-height:1.6;color:var(--muted)}
+  .legal ul{padding-left:18px}
+  .auth-aceite{display:flex;gap:10px;align-items:flex-start;font-size:.74rem;color:var(--muted);line-height:1.5;margin:4px 0 14px}
+  .auth-aceite input{margin-top:3px;flex-shrink:0;width:auto}
+  .auth-aceite a,.auth-nota a{color:var(--text);text-decoration:underline;cursor:pointer}
+  .auth-nota{font-size:.7rem;color:var(--muted);text-align:center;margin-top:12px;line-height:1.5}
+  .tab.pro-tag::after{content:"PRO";margin-left:6px;font-size:.5rem;letter-spacing:.06em;color:var(--accent);border:1px solid var(--accent);padding:1px 4px;border-radius:4px}
+  .locked{position:relative;overflow:hidden;cursor:pointer}
+  .locked>*{filter:blur(6px);pointer-events:none;user-select:none}
+  .locked::after{content:"Recurso Pro · ver planos";position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text);background:rgba(7,7,7,.55)}
+  .plano-status{display:inline-block;font-family:var(--mono);font-size:.72rem;padding:7px 12px;border:1px solid var(--border);border-radius:999px;margin:8px 0 18px}
+  .plano-status.pro{border-color:var(--accent);color:var(--text)}
+  .planos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .plano{border:1px solid var(--border);border-radius:14px;padding:20px;background:var(--surface);display:flex;flex-direction:column;gap:6px}
+  .plano.destaque{border-color:var(--text)}
+  .plano h3{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:500}
+  .plano .preco{font-family:var(--mono);font-size:2rem;font-weight:500;letter-spacing:-.05em}
+  .plano .preco small{font-size:.75rem;color:var(--muted);letter-spacing:0}
+  .plano .eq{font-size:.78rem;color:var(--muted);min-height:2.4em}
+  .plano .btn{margin-top:auto;width:100%}
+  .plano .sel{font-family:var(--mono);font-size:.62rem;color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
+  .cmp{width:100%;border-collapse:collapse;margin-top:6px}
+  .cmp td{padding:10px 0;border-bottom:1px solid var(--border);font-size:.86rem}
+  .cmp td:not(:first-child){text-align:center;font-family:var(--mono);font-size:.78rem;width:22%}
+  .cmp th{font-family:var(--mono);font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:500;text-align:center;padding-bottom:8px}
+  .cmp th:first-child{text-align:left}
+  .motivo{border:1px solid var(--accent);border-radius:12px;padding:14px 16px;margin-bottom:18px;font-size:.9rem}
+  @media(max-width:700px){.planos-grid{grid-template-columns:1fr}}
   @media(max-width:480px){.logo span{display:none}}
 </style>
 </head>
@@ -843,6 +874,7 @@
       <div class="auth-field"><label>Nome</label><input type="text" id="signupName" placeholder="Seu nome"></div>
       <div class="auth-field"><label>Email</label><input type="email" id="signupEmail" placeholder="seu@email.com"></div>
       <div class="auth-field"><label>Senha</label><input type="password" id="signupPassword" placeholder="mínimo 6 caracteres"></div>
+      <label class="auth-aceite"><input type="checkbox" id="aceiteTermos"><span>Li e aceito os <a onclick="openModal('modalTermos')">Termos de Uso</a> e a <a onclick="openModal('modalPrivacidade')">Política de Privacidade</a>. Tenho 18 anos ou mais, ou tenho autorização do meu responsável.</span></label>
       <button class="auth-btn" id="signupBtn" onclick="doSignup()">Criar conta grátis</button>
     </div>
 
@@ -853,6 +885,7 @@
     </button>
 
     <div class="auth-error" id="authError"></div>
+    <div class="auth-nota">Ao continuar com o Google, você aceita os <a onclick="openModal('modalTermos')">Termos</a> e a <a onclick="openModal('modalPrivacidade')">Privacidade</a>.</div>
   </div>
 </div>
 
@@ -891,6 +924,7 @@
   <button class="tab" onclick="showPage('diario')">Diário</button>
   <button class="tab" onclick="showPage('notas')">Notas</button>
   <button class="tab" onclick="showPage('bancos')">Bancos</button>
+  <button class="tab" onclick="showPage('planos')">Planos</button>
   <button class="tab" onclick="showPage('config')">Config</button>
 </nav>
 
@@ -973,19 +1007,19 @@
     <div class="evo-add"><input type="text" id="evoNovoHabito" maxlength="40" placeholder="Novo hábito (ex: acordar 6h, ler 10 páginas)" onkeydown="if(event.key==='Enter')evoAddHabito()"><button class="btn" onclick="evoAddHabito()">Adicionar</button></div>
   </div>
   <div style="height:20px"></div>
-  <div class="card">
+  <div class="card" id="cardResumo">
     <div class="card-title">Resumo dos últimos 7 dias</div>
     <div class="evo-chart" id="evoGrafico"></div>
     <div class="evo-kpis" id="evoKpis"></div>
     <div class="evo-msg" id="evoSugestao" style="margin-top:14px"></div>
   </div>
   <div style="height:20px"></div>
-  <div class="card">
+  <div class="card" id="cardConquistas">
     <div class="card-title">Conquistas</div>
     <div class="badges" id="evoBadges"></div>
   </div>
   <div style="height:20px"></div>
-  <div class="card">
+  <div class="card" id="cardRevisao">
     <div class="card-title">Revisão da semana</div>
     <div class="evo-q">Maior vitória</div><textarea class="evo-ta" id="revVitoria"></textarea>
     <div class="evo-q">Onde falhei</div><textarea class="evo-ta" id="revFalha"></textarea>
@@ -993,6 +1027,30 @@
     <div style="margin-top:14px"><button class="btn" onclick="evoSalvarRevisao()">Salvar revisão</button></div>
     <div id="evoRevisoes" style="margin-top:18px"></div>
   </div>
+</div>
+
+<div class="page" id="page-planos">
+  <div class="section-hdr"><h2>Planos</h2></div>
+  <div id="planoMotivo"></div>
+  <div id="planoStatus"></div>
+  <div class="planos-grid" id="planosGrid"></div>
+  <div style="height:20px"></div>
+  <div class="card">
+    <div class="card-title">O que cada plano inclui</div>
+    <table class="cmp"><tr><th></th><th>Essencial</th><th>Pro</th></tr>
+      <tr><td>Início, Finanças, Despesas</td><td>até 10 despesas</td><td>ilimitado</td></tr>
+      <tr><td>Evolução: hábitos, score, intenção</td><td>3 hábitos</td><td>ilimitado</td></tr>
+      <tr><td>Resumo semanal, conquistas, revisão</td><td>—</td><td>✓</td></tr>
+      <tr><td>Treino</td><td>—</td><td>✓</td></tr>
+      <tr><td>Dívidas</td><td>—</td><td>✓</td></tr>
+      <tr><td>Reuniões</td><td>—</td><td>✓</td></tr>
+      <tr><td>Bancos e cartões</td><td>—</td><td>✓</td></tr>
+      <tr><td>Diário e Notas</td><td>10 de cada</td><td>ilimitado</td></tr>
+      <tr><td>Rotina, Lembretes, Backup</td><td>✓</td><td>✓</td></tr>
+      <tr><td>Sincronização entre aparelhos</td><td>✓</td><td>✓</td></tr>
+    </table>
+  </div>
+  <div class="auth-nota" style="margin-top:16px"><a onclick="openModal('modalTermos')">Termos de Uso</a> · <a onclick="openModal('modalPrivacidade')">Política de Privacidade</a></div>
 </div>
 
 <div class="page" id="page-financas">
@@ -1591,6 +1649,32 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="modalTermos"><div class="modal legal">
+  <div class="modal-title">Termos de Uso</div>
+  <p>Atualizado em 08/12/2026.</p>
+  <h3>1. O que é o app</h3><p>O Life Intelligence é uma ferramenta de organização pessoal (finanças, hábitos, rotina, treino, diário e notas). Ele não é consultoria financeira, médica, nutricional nem psicológica. As decisões sobre seu dinheiro, treino e saúde são suas.</p>
+  <h3>2. Conta e idade</h3><p>Você é responsável pelos dados que registra e pela segurança do seu acesso. Menores de 18 anos só podem usar o app com autorização de pai, mãe ou responsável legal. Não é permitido o uso por menores de 12 anos.</p>
+  <h3>3. Planos e cobrança</h3><ul><li>Plano Essencial: gratuito, com limites de uso.</li><li>Plano Pro: pago, nas modalidades mensal, trimestral e anual, com acesso completo.</li><li>Todo novo cadastro recebe 7 dias de teste do Pro, sem custo.</li><li>Os valores e as condições são os exibidos na aba Planos no momento da compra.</li><li>Cancelamento: você pode cancelar a qualquer momento; o acesso Pro segue até o fim do período já pago.</li><li>Compras feitas pela internet têm direito de arrependimento em até 7 dias, conforme o Código de Defesa do Consumidor.</li></ul>
+  <h3>4. Uso aceitável</h3><p>Não use o app para fins ilegais, para tentar acessar dados de outras pessoas ou para prejudicar o funcionamento do serviço. Contas que violem isso podem ser suspensas.</p>
+  <h3>5. Disponibilidade e responsabilidade</h3><p>Trabalhamos para manter o app estável e seus dados protegidos, mas ele é oferecido no estado em que está, sem garantia de funcionamento ininterrupto. Mantenha o backup em dia (botão Backup). Na máxima extensão permitida em lei, não respondemos por perdas indiretas decorrentes do uso do app.</p>
+  <h3>6. Mudanças</h3><p>Podemos atualizar estes termos e os planos. Mudanças relevantes serão avisadas no app.</p>
+  <h3>7. Foro</h3><p>Aplica-se a lei brasileira, com foro no domicílio do consumidor.</p>
+  <div class="modal-footer"><button class="btn" onclick="closeModal('modalTermos')">Fechar</button></div>
+</div></div>
+<div class="modal-overlay" id="modalPrivacidade"><div class="modal legal">
+  <div class="modal-title">Política de Privacidade</div>
+  <p>Atualizada em 08/12/2026, conforme a Lei Geral de Proteção de Dados (LGPD).</p>
+  <h3>1. Dados que tratamos</h3><ul><li>Cadastro: nome, e-mail e foto de perfil (no login com Google).</li><li>Conteúdo que você cria: renda, despesas, dívidas, hábitos, treinos, rotina, diário, notas e demais registros.</li><li>Dados técnicos básicos de acesso, gerados pelo provedor de autenticação.</li></ul>
+  <h3>2. Para que usamos</h3><p>Para operar o app, sincronizar seus dados entre aparelhos, liberar o plano contratado e dar suporte. Não vendemos seus dados e não os usamos para publicidade de terceiros.</p>
+  <h3>3. O que nunca pedimos</h3><p>Nunca peça ou informe senhas de banco, números de cartão ou documentos no app. Use apenas valores e descrições.</p>
+  <h3>4. Onde ficam os dados</h3><p>Em servidores do Google (Firebase), com acesso restrito: cada conta só lê e grava os próprios dados. Parte dos dados também fica no seu aparelho para funcionar offline.</p>
+  <h3>5. Seus direitos</h3><p>Você pode pedir acesso, correção, portabilidade e exclusão dos seus dados, e revogar o consentimento. O botão Backup exporta seus dados. Para exclusão da conta, use o canal de contato indicado no app.</p>
+  <h3>6. Menores de idade</h3><p>O tratamento de dados de adolescentes (12 a 17 anos) depende de consentimento específico de pai, mãe ou responsável, que você declara ter ao criar a conta.</p>
+  <h3>7. Retenção e segurança</h3><p>Mantemos os dados enquanto a conta existir. Adotamos medidas técnicas razoáveis de segurança, mas nenhum sistema é totalmente imune a falhas.</p>
+  <h3>8. Alterações</h3><p>Se esta política mudar de forma relevante, avisaremos no app.</p>
+  <div class="modal-footer"><button class="btn" onclick="closeModal('modalPrivacidade')">Fechar</button></div>
+</div></div>
+
 <script>
 /* Plano B: se o módulo do Firebase não carregar (bloqueio de rede, pré-visualização, arquivo antigo),
    os botões avisam o motivo em vez de dar "is not defined". O módulo sobrescreve estas funções quando carrega. */
@@ -1622,6 +1706,14 @@ const auth = getAuth(fbApp);
 const googleProvider = new GoogleAuthProvider();
 
 let USER_DOC = null;
+// ══ PLANOS ══  (preencha os links de pagamento quando escolher a plataforma)
+const PAGAMENTO={mensal:'',trimestral:'',anual:''};
+const PLANOS={mensal:{nome:'Mensal',preco:'19,90',per:'/mês',eq:'Sem fidelidade. Cancele quando quiser.'},trimestral:{nome:'Trimestral',preco:'49,90',per:'/3 meses',eq:'Equivale a R$16,63/mês. Economia de 16%.'},anual:{nome:'Anual',preco:'159,90',per:'/ano',eq:'Equivale a R$13,32/mês. Economia de 33%.',destaque:true}};
+const TRIAL_DIAS=7;
+const LOCKED=['dividas','treino','reunioes','bancos'];
+const LIM={habitos:3,notas:10,diario:10,despesas:10};
+let PLANO={ate:0,tipo:''}, PAYWALL_MOTIVO='';
+let unsubAss=null;
 let currentUser = null;
 let unsubscribeSnapshot = null;
 
@@ -1669,6 +1761,8 @@ window.doSignup = async function() {
   const password = document.getElementById('signupPassword').value;
   clearAuthError();
   if (!name) return showAuthError('Informe seu nome.');
+  if (!document.getElementById('aceiteTermos').checked) return showAuthError('Para criar a conta, aceite os Termos e a Política de Privacidade.');
+  try{localStorage.setItem('li_aceite','1');}catch(e){}
   if (!email) return showAuthError('Informe seu email.');
   if (password.length < 6) return showAuthError('Senha com mínimo 6 caracteres.');
   document.getElementById('signupBtn').disabled = true;
@@ -1701,6 +1795,7 @@ window.doLogin = async function() {
 
 window.doGoogleLogin = async function() {
   clearAuthError();
+  try{localStorage.setItem('li_aceite','1');}catch(e){}
   try {
     await signInWithPopup(auth, googleProvider);
   } catch(e) {
@@ -1768,10 +1863,16 @@ onAuthStateChanged(auth, async (user) => {
     updateBackupBadge();
     checkBackupReminder();
     _onboardChecked = false;
+    try{ if(localStorage.getItem('li_aceite')&&!S.aceite){ S.aceite={ts:Date.now(),v:'2026-12'}; save(); } localStorage.removeItem('li_aceite'); }catch(e){}
     setTimeout(checkSalarioOnboarding, 5000); // fallback se o Firestore demorar/estiver offline
     setInterval(save, 30000);
 
     // Inicia sync em tempo real com Firestore do usuário específico
+    if (unsubAss) unsubAss();
+    unsubAss = onSnapshot(doc(db,'assinaturas',user.uid), snap => {
+      const d = snap.exists()?snap.data():{}; let a=d.ate; if(a&&a.toMillis) a=a.toMillis();
+      PLANO={ate:Number(a)||0,tipo:d.tipo||''}; renderAll();
+    }, () => { PLANO={ate:0,tipo:''}; renderAll(); });
     if (unsubscribeSnapshot) unsubscribeSnapshot();
     unsubscribeSnapshot = onSnapshot(USER_DOC, (snap) => {
       if (!snap.exists()) { checkSalarioOnboarding(); return; }
@@ -1923,6 +2024,7 @@ function updateBackupBadge() {
 
 // Alias para navegação pelo dropdown
 window.showPage2 = function(id) {
+  if(LOCKED.includes(id)&&!isPro()){ PAYWALL_MOTIVO=({dividas:'Dívidas',treino:'Treino',reunioes:'Reuniões',bancos:'Bancos e cartões'})[id]; id='planos'; }
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('page-'+id).classList.add('active');
@@ -1978,6 +2080,7 @@ function updateDate() {
 
 // NAVIGATION
 window.showPage = function(id) {
+  if(LOCKED.includes(id)&&!isPro()){ PAYWALL_MOTIVO=({dividas:'Dívidas',treino:'Treino',reunioes:'Reuniões',bancos:'Bancos e cartões'})[id]; id='planos'; }
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('page-'+id).classList.add('active');
@@ -2125,6 +2228,7 @@ window.salvarAcademia=function(){
 // ══ DESPESAS MENSAIS ══
 const mesAtual=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');};
 window.addDespesa=function(){
+  if(!isPro()&&S.despesas.length>=LIM.despesas){return paywall('Despesas ilimitadas');}
   const nome=document.getElementById('despNome').value.trim();
   const valor=parseFloat(document.getElementById('despValor').value);
   const cat=document.getElementById('despCat').value;
@@ -2228,6 +2332,7 @@ window.selectMood = function(mood) {
   document.querySelectorAll('.mood-btn').forEach(b => b.classList.toggle('selected', b.dataset.mood === mood));
 };
 window.addDiario = function() {
+  if(!isPro()&&S.diario.length>=LIM.diario){closeModal('modalDiario');return paywall('Diário ilimitado');}
   const vitoria=document.getElementById('dVitoria').value.trim();
   const desafio=document.getElementById('dDesafio').value.trim();
   const foco=document.getElementById('dFoco').value.trim();
@@ -2288,6 +2393,7 @@ function renderDiario(){
 
 // ══ NOTAS ══
 window.addNota = function() {
+  if(!isPro()&&S.notas.length>=LIM.notas){closeModal('modalNota');return paywall('Notas ilimitadas');}
   const titulo=document.getElementById('notaTitulo').value.trim();
   const conteudo=document.getElementById('notaConteudo').value.trim();
   const categoria=document.getElementById('notaCategoria').value;
@@ -2354,6 +2460,7 @@ function _msgScore(sc){
   return 'O dia ainda está aberto. Comece pelo mais fácil.';
 }
 window.evoAddHabito=function(){
+  if(!isPro()&&S.habitos.length>=LIM.habitos){return paywall('Hábitos ilimitados');}
   const el=document.getElementById('evoNovoHabito'); const nome=(el.value||'').trim(); if(!nome) return;
   S.habitos.push({id:Date.now(),nome,criado:_hoje()}); el.value=''; save(); renderEvolucao();
 };
@@ -2438,7 +2545,27 @@ function renderEvolucao(){
     d.innerHTML=`<div class="card" style="margin-bottom:20px;cursor:pointer" onclick="showPage2('evolucao')"><div class="card-title">Evolução · hoje</div><div style="display:flex;align-items:baseline;gap:18px;margin-top:12px;flex-wrap:wrap"><span class="evo-num" style="font-size:2.4rem">${sc.v}<span class="evo-of"> /100</span></span><span class="evo-msg">${sc.total?sc.feitos+' de '+sc.total+' hábitos · melhor sequência '+best+' dia'+(best===1?'':'s'):'Crie seus hábitos na aba Evolução'}</span></div><div class="evo-bar" style="margin-bottom:0"><i style="width:${sc.v}%"></i></div></div>`; }
 }
 
-function renderAll(){renderDashboard();renderEvolucao();renderFinancas();renderDividas();renderTreino();renderReunioes();renderLembretes();renderRotina();renderBancos();renderDiario();renderNotas();renderConfigSalario();renderDespesas();}
+
+// ══ PLANOS · LÓGICA ══
+function trialRestante(){ try{ const c=new Date(currentUser.metadata.creationTime).getTime(); return Math.max(0,Math.ceil((c+TRIAL_DIAS*864e5-Date.now())/864e5)); }catch(e){return 0;} }
+function assinaturaAtiva(){ return PLANO.ate>Date.now(); }
+function isPro(){ return assinaturaAtiva()||trialRestante()>0; }
+window.isPro=isPro;
+function paywall(m){ PAYWALL_MOTIVO=m||''; showPage2('planos'); }
+window.paywall=paywall;
+window.comprarPlano=function(k){ const l=PAGAMENTO[k]; if(!l) return showToast({icon:'⏳',label:'Em breve',title:'Pagamento ainda não liberado',sub:'Estamos finalizando a cobrança'}); window.open(l+(l.includes('?')?'&':'?')+'email='+encodeURIComponent(currentUser?currentUser.email:''),'_blank','noopener'); };
+function renderPlanos(){
+  const pro=isPro();
+  document.querySelectorAll('.tab').forEach(t=>{ const oc=t.getAttribute('onclick')||''; const lk=LOCKED.some(x=>oc.includes("'"+x+"'")); t.classList.toggle('pro-tag',lk&&!pro); });
+  [['cardResumo','Resumo, conquistas e revisão semanal'],['cardConquistas','Resumo, conquistas e revisão semanal'],['cardRevisao','Resumo, conquistas e revisão semanal']].forEach(([id,m])=>{ const el=document.getElementById(id); if(!el) return; el.classList.toggle('locked',!pro); el.onclick=pro?null:()=>paywall(m); });
+  const st=document.getElementById('planoStatus'); if(!st) return;
+  const mo=document.getElementById('planoMotivo'); mo.innerHTML=PAYWALL_MOTIVO?`<div class="motivo"><b>${esc(PAYWALL_MOTIVO)}</b> faz parte do plano Pro. Escolha um plano abaixo para liberar.</div>`:'';
+  if(assinaturaAtiva()) st.innerHTML=`<span class="plano-status pro">Pro ativo até ${new Date(PLANO.ate).toLocaleDateString('pt-BR')}</span>`;
+  else if(trialRestante()>0) st.innerHTML=`<span class="plano-status pro">Teste grátis do Pro: ${trialRestante()} dia${trialRestante()>1?'s':''} restante${trialRestante()>1?'s':''}</span>`;
+  else st.innerHTML='<span class="plano-status">Plano Essencial (grátis)</span>';
+  document.getElementById('planosGrid').innerHTML=Object.keys(PLANOS).map(k=>{const p=PLANOS[k];return `<div class="plano ${p.destaque?'destaque':''}"><h3>${p.nome}</h3>${p.destaque?'<span class="sel">melhor valor</span>':''}<div class="preco">R$${p.preco}<small> ${p.per}</small></div><div class="eq">${p.eq}</div><button class="btn" onclick="comprarPlano('${k}')">${PAGAMENTO[k]?'Assinar '+p.nome.toLowerCase():'Em breve'}</button></div>`;}).join('');
+}
+function renderAll(){renderDashboard();renderEvolucao();renderPlanos();renderFinancas();renderDividas();renderTreino();renderReunioes();renderLembretes();renderRotina();renderBancos();renderDiario();renderNotas();renderConfigSalario();renderDespesas();}
 window.renderAll=renderAll; window.renderTreino=renderTreino;
 
 function renderDashboard() {
