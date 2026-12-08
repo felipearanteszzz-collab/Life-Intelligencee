@@ -11,7 +11,7 @@
 <meta name="description" content="Sua ferramenta de alta performance. Finanças, rotina, treino e autoconhecimento em um só lugar.">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Life Intelligence</title>
 <style>
@@ -750,6 +750,24 @@
   .btn-green{background:var(--green);color:#04130a;box-shadow:none}
   .btn.btn-ghost{box-shadow:none}
   .mood-btn.selected{background:rgba(61,139,255,.14)}
+
+  /* ══ IDENTIDADE v4 — GRAFITE + AZUL (ref: ai.locodev.dev) ══ */
+  :root{--bg:#0c0c0e;--surface:#16181d;--surface2:#1b1d23;--border:#282c33;--accent:#4f6fff;--text:#f4f5f8;--muted:#a5abb6;--font:'Inter',system-ui,sans-serif;--display:'Inter',system-ui,sans-serif;--glass:#16181d}
+  body{background:#0c0c0e;font-family:'Inter',system-ui,sans-serif}
+  body::before{background:linear-gradient(160deg,rgba(10,26,107,.55) 0%,rgba(0,52,255,.16) 24%,transparent 50%),radial-gradient(80vw 60vh at 18% -4%,rgba(0,52,255,.26),transparent 68%),radial-gradient(60vw 50vh at 100% 30%,rgba(10,26,107,.30),transparent 70%)}
+  #authScreen,#onboardingScreen{background:radial-gradient(70vw 55vh at 25% 0%,rgba(0,52,255,.34),transparent 70%),linear-gradient(160deg,rgba(10,26,107,.5),transparent 45%),#0c0c0e}
+  header{background:rgba(12,12,14,.7);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+  .logo,.auth-logo,.section-hdr h2,.modal-title,.onboard-title,.hero-title{font-family:'Inter',system-ui,sans-serif;text-transform:none;font-weight:700;letter-spacing:-.03em}
+  .tab{border-radius:10px}
+  .tab.active{background:var(--surface2);color:#fff;border-color:var(--border)}
+  .card,.stat,.divida-card,.banco-card,.nota-card,.diario-card,.reminder-card{background:var(--surface);border:1px solid var(--border);backdrop-filter:none}
+  .btn,.auth-btn,.auth-tab.active,.day-tab.active,.cat-btn.active{background:#fff;color:#0b0b0d;border-color:#fff}
+  .btn,.auth-btn{border-radius:10px;text-transform:none;letter-spacing:0;font-weight:600;box-shadow:none}
+  .btn-ghost{background:var(--surface2);color:var(--text);border:1px solid transparent;border-radius:10px}
+  input,select,textarea{background:#101216;border:1px solid var(--border);border-radius:10px;color:var(--text)}
+  input:focus,select:focus,textarea:focus{border-color:#4f6fff;outline:none;box-shadow:0 0 0 3px rgba(79,111,255,.18)}
+  .modal{background:#16181d;border:1px solid var(--border);border-radius:14px}
+  .user-avatar{background:linear-gradient(160deg,#0a1a6b,#0034ff 60%,#4f6fff);color:#fff}
 </style>
 </head>
 <body>
