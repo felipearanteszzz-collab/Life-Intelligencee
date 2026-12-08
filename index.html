@@ -1243,6 +1243,14 @@
     <h2>Configurações & Backup</h2>
   </div>
 
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-title">Fale conosco</div>
+    <div class="evo-msg" style="margin:10px 0">Dúvida, sugestão ou pedido de exclusão/portabilidade dos seus dados (LGPD)? Escreva aqui.</div>
+    <select id="msgTipo" style="width:100%;padding:10px;margin-bottom:8px"><option value="contato">Dúvida ou suporte</option><option value="sugestao">Sugestão</option><option value="exclusao">Excluir minha conta e dados</option></select>
+    <textarea id="msgTexto" maxlength="1000" class="evo-ta" placeholder="Sua mensagem"></textarea>
+    <div style="margin-top:10px"><button class="btn" onclick="enviarMensagem()">Enviar</button></div>
+  </div>
+
   <!-- RENDA MENSAL -->
   <div class="card" style="margin-bottom:16px">
     <div class="card-title">Renda Mensal</div>
@@ -1668,7 +1676,7 @@
   <h3>2. Para que usamos</h3><p>Para operar o app, sincronizar seus dados entre aparelhos, liberar o plano contratado e dar suporte. Não vendemos seus dados e não os usamos para publicidade de terceiros.</p>
   <h3>3. O que nunca pedimos</h3><p>Nunca peça ou informe senhas de banco, números de cartão ou documentos no app. Use apenas valores e descrições.</p>
   <h3>4. Onde ficam os dados</h3><p>Em servidores do Google (Firebase), com acesso restrito: cada conta só lê e grava os próprios dados. Parte dos dados também fica no seu aparelho para funcionar offline.</p>
-  <h3>5. Seus direitos</h3><p>Você pode pedir acesso, correção, portabilidade e exclusão dos seus dados, e revogar o consentimento. O botão Backup exporta seus dados. Para exclusão da conta, use o canal de contato indicado no app.</p>
+  <h3>5. Seus direitos</h3><p>Você pode pedir acesso, correção, portabilidade e exclusão dos seus dados, e revogar o consentimento. O botão Backup exporta seus dados. Para exclusão da conta, use o formulário Fale conosco na aba Config (tipo: Excluir minha conta e dados).</p>
   <h3>6. Menores de idade</h3><p>O tratamento de dados de adolescentes (12 a 17 anos) depende de consentimento específico de pai, mãe ou responsável, que você declara ter ao criar a conta.</p>
   <h3>7. Retenção e segurança</h3><p>Mantemos os dados enquanto a conta existir. Adotamos medidas técnicas razoáveis de segurança, mas nenhum sistema é totalmente imune a falhas.</p>
   <h3>8. Alterações</h3><p>Se esta política mudar de forma relevante, avisaremos no app.</p>
@@ -2271,6 +2279,14 @@ function checkSalarioOnboarding() {
     document.getElementById('onboardingScreen').classList.remove('hidden');
   }
 }
+window.enviarMensagem = async function() {
+  const texto=(document.getElementById('msgTexto').value||'').trim(); if(!texto||!currentUser) return;
+  try{
+    await setDoc(doc(db,'mensagens',currentUser.uid+'_'+Date.now()),{uid:currentUser.uid,email:currentUser.email||'',nome:currentUser.displayName||'',tipo:document.getElementById('msgTipo').value,texto:texto.slice(0,1000),ts:Date.now()});
+    document.getElementById('msgTexto').value='';
+    showToast({icon:'✉️',label:'Enviado',title:'Recebemos sua mensagem',sub:'Responderemos pelo seu e-mail'});
+  }catch(e){ showToast({icon:'⚠️',label:'Erro',title:'Não foi possível enviar',sub:'Tente de novo em instantes'}); }
+};
 window.pularOnboarding = function() {
   S.onboardingDone = true;
   save();
