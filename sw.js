@@ -1,71 +1,12 @@
-// Life Intelligence — Service Worker
-// Estratégia: Cache-first para assets estáticos, Network-first para dados
-
-const CACHE_NAME = 'life-intelligence-v1';
-const STATIC_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json'
-];
-
-// Instala e faz cache dos assets estáticos
-self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(STATIC_ASSETS);
-    })
-  );
-  self.skipWaiting();
-});
-
-// Limpa caches antigos
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
-      )
-    )
-  );
-  self.clients.claim();
-});
-
-// Intercepta requisições
-self.addEventListener('fetch', event => {
-  const { request } = event;
-  const url = new URL(request.url);
-
-  // Firebase e APIs externas: sempre busca na rede (não cacheia dados do usuário)
-  if (
-    url.hostname.includes('firebase') ||
-    url.hostname.includes('google') ||
-    url.hostname.includes('googleapis') ||
-    url.hostname.includes('firestore')
-  ) {
-    event.respondWith(fetch(request));
-    return;
-  }
-
-  // Fontes do Google: cache-first
-  if (url.hostname.includes('fonts')) {
-    event.respondWith(
-      caches.match(request).then(cached => cached || fetch(request).then(response => {
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(request, clone));
-        return response;
-      }))
-    );
-    return;
-  }
-
-  // Assets locais: network-first com fallback para cache
-  event.respondWith(
-    fetch(request)
-      .then(response => {
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(request, clone));
-        return response;
-      })
-      .catch(() => caches.match(request).then(cached => cached || caches.match('/index.html')))
-  );
+// life.intelligence — Service Worker (v2)
+const CACHE_NAME='life-intelligence-v2';
+const STATIC_ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(STATIC_ASSETS)).catch(()=>{}));self.skipWaiting();});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE_NAME).map(x=>caches.delete(x)))));self.clients.claim();});
+self.addEventListener('fetch',e=>{
+  const r=e.request; if(r.method!=='GET') return;
+  const u=new URL(r.url);
+  if(/firebaseio|firestore|googleapis|identitytoolkit|securetoken|firebaseapp|accounts\.google/.test(u.hostname)) return;
+  if(u.hostname.includes('fonts.g')){e.respondWith(caches.match(r).then(h=>h||fetch(r).then(res=>{const c=res.clone();caches.open(CACHE_NAME).then(k=>k.put(r,c));return res;})));return;}
+  e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(CACHE_NAME).then(k=>k.put(r,c));}return res;}).catch(()=>caches.match(r).then(h=>h||caches.match('./index.html'))));
 });

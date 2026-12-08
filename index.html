@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#070707">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,7 +12,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>Life Intelligence</title>
 <style>
 
@@ -783,6 +784,20 @@
     .modal{width:calc(100vw - 24px);max-height:88vh;overflow-y:auto}
     .evo-num{font-size:3rem}
   }
+  .evo-chart{display:flex;align-items:flex-end;gap:6px;height:84px;margin:14px 0 6px}
+  .evo-chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+  .evo-chart i{display:block;width:100%;max-width:26px;background:var(--border);border-radius:3px;min-height:3px}
+  .evo-chart .hoje i{background:var(--accent)}
+  .evo-chart .ok i{background:var(--text)}
+  .evo-chart small{font-family:var(--mono);font-size:.58rem;color:var(--muted);text-transform:uppercase}
+  .evo-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .evo-kpi{border:1px solid var(--border);border-radius:10px;padding:12px}
+  .evo-kpi b{display:block;font-family:var(--mono);font-size:1.3rem;font-weight:500;letter-spacing:-.04em}
+  .evo-kpi span{font-family:var(--mono);font-size:.6rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .badge{font-family:var(--mono);font-size:.7rem;padding:7px 12px;border:1px solid var(--border);border-radius:999px;color:var(--muted)}
+  .badge.on{color:var(--text);border-color:var(--text)}
+  .badge.on::before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;background:var(--accent);border-radius:1px}
   @media(max-width:480px){.logo span{display:none}}
 </style>
 </head>
@@ -908,7 +923,7 @@
             <circle id="ringLivre" cx="50" cy="50" r="38" fill="none" stroke="#6c63ff" stroke-width="12"
               stroke-dasharray="0 239" stroke-linecap="round"/>
           </svg>
-          <div class="ring-center"><span class="pct" style="color:var(--text)">—</span><span class="lbl">salário</span></div>
+          <div class="ring-center"><span class="pct" id="ringSalario" style="color:var(--text)">—</span><span class="lbl">salário</span></div>
         </div>
         <div class="ring-legend" id="ringLegend"></div>
       </div>
@@ -956,6 +971,18 @@
     <div class="card-title">Hábitos</div>
     <div id="evoHabitos"></div>
     <div class="evo-add"><input type="text" id="evoNovoHabito" maxlength="40" placeholder="Novo hábito (ex: acordar 6h, ler 10 páginas)" onkeydown="if(event.key==='Enter')evoAddHabito()"><button class="btn" onclick="evoAddHabito()">Adicionar</button></div>
+  </div>
+  <div style="height:20px"></div>
+  <div class="card">
+    <div class="card-title">Resumo dos últimos 7 dias</div>
+    <div class="evo-chart" id="evoGrafico"></div>
+    <div class="evo-kpis" id="evoKpis"></div>
+    <div class="evo-msg" id="evoSugestao" style="margin-top:14px"></div>
+  </div>
+  <div style="height:20px"></div>
+  <div class="card">
+    <div class="card-title">Conquistas</div>
+    <div class="badges" id="evoBadges"></div>
   </div>
   <div style="height:20px"></div>
   <div class="card">
@@ -2343,8 +2370,55 @@ window.evoSalvarRevisao=function(){
   S.revisoes=(S.revisoes||[]).filter(x=>x.sem!==r.sem); S.revisoes.unshift(r); save(); renderEvolucao();
   showToast({icon:'📝',label:'Revisão salva',title:'Semana registrada',sub:'Olhar para trás ajuda a andar para frente'});
 };
+
+// ══ EVOLUÇÃO · RESUMO, CONQUISTAS E LEMBRETES AUTOMÁTICOS ══
+function _scoreDia(dia){
+  const hs=(S.habitos||[]).filter(h=>(h.criado||'0000')<=dia);
+  const intent=!!(S.intencao&&S.intencao[dia]);
+  if(!hs.length) return intent?20:0;
+  const f=hs.filter(h=>_feito(h.id,dia)).length;
+  return Math.round(f/hs.length*80+(intent?20:0));
+}
+const _DS=['dom','seg','ter','qua','qui','sex','sáb'];
+function renderResumoEvo(){
+  const g=document.getElementById('evoGrafico'); if(!g) return;
+  const dias=[6,5,4,3,2,1,0].map(n=>{const k=_back(n); const [y,m,d]=k.split('-').map(Number); return {k,n,v:_scoreDia(k),w:_DS[new Date(y,m-1,d).getDay()]};});
+  g.innerHTML=dias.map(x=>`<div class="${x.n===0?'hoje':''} ${x.v>=80?'ok':''}" title="${x.v}"><i style="height:${Math.max(x.v,3)}%"></i><small>${x.w}</small></div>`).join('');
+  const media=Math.round(dias.reduce((a,x)=>a+x.v,0)/7);
+  const bom=dias.filter(x=>x.v>=80).length;
+  const hs=S.habitos||[];
+  let top=null; hs.forEach(h=>{const c=dias.filter(x=>_feito(h.id,x.k)).length; if(!top||c>top.c) top={nome:h.nome,c};});
+  let fraco=null; hs.forEach(h=>{const c=dias.filter(x=>_feito(h.id,x.k)).length; if(!fraco||c<fraco.c) fraco={nome:h.nome,c};});
+  document.getElementById('evoKpis').innerHTML=`<div class="evo-kpi"><b>${media}</b><span>média /100</span></div><div class="evo-kpi"><b>${bom}/7</b><span>dias fortes</span></div><div class="evo-kpi"><b>${top?top.c+'/7':'—'}</b><span>${top?esc(top.nome).slice(0,16):'hábito top'}</span></div>`;
+  let sug='Crie hábitos e marque o que fizer. Em 7 dias o resumo ganha forma.';
+  if(hs.length){
+    if(media>=80) sug='Semana forte. Mantenha o ritmo e suba um degrau: acrescente um hábito pequeno.';
+    else if(media>=50) sug='Semana boa, com espaço para crescer.'+(fraco&&fraco.c<4?' O que mais falhou: "'+fraco.nome+'". Faça uma versão menor dele.':'');
+    else sug='Semana puxada. Reduza para 2 ou 3 hábitos essenciais e volte a ganhar tração.';
+  }
+  document.getElementById('evoSugestao').textContent=sug;
+  // conquistas
+  const best=hs.reduce((a,h)=>Math.max(a,_streak(h.id)),0);
+  const perfeito=Object.keys(S.habitosLog||{}).some(k=>_scoreDia(k)>=100);
+  const B=[['3 dias seguidos',best>=3],['7 dias seguidos',best>=7],['30 dias seguidos',best>=30],['100 dias seguidos',best>=100],['Dia perfeito',perfeito],['Primeira revisão',(S.revisoes||[]).length>=1],['4 revisões',(S.revisoes||[]).length>=4]];
+  document.getElementById('evoBadges').innerHTML=B.map(b=>`<span class="badge ${b[1]?'on':''}">${b[0]}</span>`).join('');
+}
+let _nudged=false;
+function _nudge(){
+  try{
+    const h=new Date().getHours(), hs=S.habitos||[];
+    const pend=hs.filter(x=>!_feito(x.id,_hoje())).length;
+    const semRev=!(S.revisoes||[]).some(r=>r.sem===_semana());
+    const dow=new Date().getDay();
+    if((dow===0||dow===1)&&semRev) showToast({icon:'📝',label:'Revisão da semana',title:'Hora de olhar para trás',sub:'Aba Evolução, 2 minutos'});
+    else if(hs.length&&pend>0&&h>=18) showToast({icon:'🔥',label:'Falta pouco',title:pend+' hábito'+(pend>1?'s':'')+' para fechar o dia',sub:'Aba Evolução'});
+    else if(hs.length&&pend>0&&h>=5&&h<12) showToast({icon:'☀️',label:'Bom dia',title:'Defina sua intenção do dia',sub:'Uma frase, na aba Evolução'});
+  }catch(e){}
+}
 function renderEvolucao(){
   const sc=_score();
+  renderResumoEvo();
+  if(!_nudged&&_onboardChecked){_nudged=true;setTimeout(_nudge,1500);}
   const n=document.getElementById('evoNum'); if(n) n.textContent=sc.v;
   const b=document.getElementById('evoBar'); if(b) b.style.width=sc.v+'%';
   const m=document.getElementById('evoMsg'); if(m) m.textContent=_msgScore(sc);
@@ -2372,6 +2446,7 @@ function renderDashboard() {
   const _h=new Date().getHours(), _g=_h<5?'Boa madrugada':_h<12?'Bom dia':_h<18?'Boa tarde':'Boa noite';
   const _n=((currentUser&&(currentUser.displayName||currentUser.email))||'').split(/[ @]/)[0];
   const _he=document.getElementById('heroTitle'); if(_he) _he.textContent=_g+(_n?', '+_n:'')+'.';
+  const _rs=document.getElementById('ringSalario'); if(_rs) _rs.textContent=salario>0?'R$'+Number(salario).toLocaleString('pt-BR'):'—';
 
   // Se salário não configurado, mostra banner de alerta no dashboard
   const alertEl=document.getElementById('alertBanner');
@@ -2499,7 +2574,7 @@ function esc(str) {
 // ══ PWA — SERVICE WORKER ══
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
+    navigator.serviceWorker.register('sw.js').catch(() => {
       // sw.js não encontrado ainda — sem erro crítico
     });
   });
