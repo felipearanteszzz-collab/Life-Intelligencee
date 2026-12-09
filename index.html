@@ -913,7 +913,8 @@
 
 <nav>
   <button class="tab active" onclick="showPage('dashboard')">Início</button>
-  <button class="tab" onclick="showPage('evolucao')">Evolução</button>
+  <button class="tab" onclick="showPage('agenda')">Agenda</button>
+<button class="tab" onclick="showPage('evolucao')">Evolução</button>
   <button class="tab" onclick="showPage('financas')">Finanças</button>
   <button class="tab" onclick="showPage('despesas')">Despesas</button>
   <button class="tab" onclick="showPage('dividas')">Dívidas</button>
@@ -1053,6 +1054,7 @@
   <div class="auth-nota" style="margin-top:16px"><a onclick="openModal('modalTermos')">Termos de Uso</a> · <a onclick="openModal('modalPrivacidade')">Política de Privacidade</a></div>
 </div>
 
+<div class="page" id="page-agenda"></div>
 <div class="page" id="page-financas">
   <div class="section-hdr">
     <h2>Controle Financeiro</h2>
@@ -1910,7 +1912,7 @@ console.log('Firebase Auth + Firestore conectados ✅');
 
 // STATE
 const DEFAULT_STATE = {
-  salario:0, onboardingDone:false, habitos:[], habitosLog:{}, intencao:{}, revisoes:[], academia:109, despesas:[], lancamentos:[], bancos:[], _editBancoId:null,
+  salario:0, onboardingDone:false, habitos:[], habitosLog:{}, intencao:{}, revisoes:[],agenda:{eventos:[],tarefas:[],foco:{}}, academia:109, despesas:[], lancamentos:[], bancos:[], _editBancoId:null,
   dividas:[], exercicios:{0:[],1:[],2:[],3:[],4:[],5:[],6:[]}, exercFeitos:{},
   reunioes:[], lembretes:[], rotina:{manha:[],tarde:[],noite:[]}, rotinaFeito:{}, treinoDia:0,
   diario:[], notas:[], _notaCatFiltro:'todas',
@@ -1979,7 +1981,7 @@ async function save() {
   try { localStorage.setItem(`li_save_${uid}`, new Date().toISOString()); } catch(e) {}
   updateBackupBadge();
 }
-window.save = save;
+window.save = save; window.esc=esc; window.showToast=showToast;
 
 async function load() {
   if (!currentUser) return;
@@ -2581,7 +2583,7 @@ function renderPlanos(){
   else st.innerHTML='<span class="plano-status">Plano Essencial (grátis)</span>';
   document.getElementById('planosGrid').innerHTML=Object.keys(PLANOS).map(k=>{const p=PLANOS[k];return `<div class="plano ${p.destaque?'destaque':''}"><h3>${p.nome}</h3>${p.destaque?'<span class="sel">melhor valor</span>':''}<div class="preco">R$${p.preco}<small> ${p.per}</small></div><div class="eq">${p.eq}</div><button class="btn" onclick="comprarPlano('${k}')">${PAGAMENTO[k]?'Assinar '+p.nome.toLowerCase():'Em breve'}</button></div>`;}).join('');
 }
-function renderAll(){renderDashboard();renderEvolucao();renderPlanos();renderFinancas();renderDividas();renderTreino();renderReunioes();renderLembretes();renderRotina();renderBancos();renderDiario();renderNotas();renderConfigSalario();renderDespesas();}
+function renderAll(){if(window.renderAgenda)window.renderAgenda();renderDashboard();renderEvolucao();renderPlanos();renderFinancas();renderDividas();renderTreino();renderReunioes();renderLembretes();renderRotina();renderBancos();renderDiario();renderNotas();renderConfigSalario();renderDespesas();}
 window.renderAll=renderAll; window.renderTreino=renderTreino;
 
 function renderDashboard() {
@@ -2732,5 +2734,6 @@ window._isNative = !!(window.Capacitor && window.Capacitor.isNative);
 
 // App inicializado pelo onAuthStateChanged acima
 </script>
+<script src="agenda.js" defer></script>
 </body>
 </html>

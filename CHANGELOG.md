@@ -1,5 +1,11 @@
 # Registro de alterações — life.intelligence
 
+## 2026-12-09 — v6.5 (Agenda)
+- Nova aba Agenda: Semana (grade de horas estilo Google Agenda), Hoje (blocos do dia, marcar feito, Modo Foco) e Quadro (A fazer / Fazendo / Feito, estilo Notion).
+- Blocos com categorias, repetição semanal, "só este dia", modelos prontos (dia de escola, estudo, treino) e gráfico de equilíbrio do tempo.
+- Arquivos: novo agenda.js; index.html ganhou aba, página e 4 linhas de ligação.
+- Para desfazer: restaurar index.html do commit anterior (v6.4) e apagar agenda.js.
+
 ## 2026-12-08 — v6.4 (Fale conosco e pendências)
 - Config: formulário Fale conosco (dúvida, sugestão, exclusão de conta/dados) grava em mensagens/ no Firestore; leitura só pelo Console.
 - Regras do Firestore: nova coleção mensagens (só criar, com o próprio uid, texto até 1000 caracteres).
