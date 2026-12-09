@@ -1,5 +1,10 @@
 # Registro de alterações — life.intelligence
 
+## 2026-12-09 — v6.7 (Notificações)
+- Central de avisos (sino): reunião 30 min antes e na hora, eventos da Agenda, lembretes do dia, plano/teste Pro expirando.
+- Notificação do aparelho quando o app está aberto (permissão opcional). Push com celular bloqueado: próxima etapa.
+- Para reverter: remover a linha notify.js do index.html.
+
 ## 2026-12-09 — v6.6 (Idiomas)
 - Novo seletor de idioma 🌐 (canto inferior esquerdo): Português, English, Español, Français, Italiano. Detecta o idioma do aparelho e lembra a escolha.
 - Arquivo novo i18n.js traduz a interface em tempo real, sem mexer na lógica do app. Termos/Privacidade completos só em português e inglês (es/fr/it mostram inglês).

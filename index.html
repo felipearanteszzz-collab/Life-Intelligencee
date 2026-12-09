@@ -1981,7 +1981,7 @@ async function save() {
   try { localStorage.setItem(`li_save_${uid}`, new Date().toISOString()); } catch(e) {}
   updateBackupBadge();
 }
-window.save = save; window.esc=esc; window.showToast=showToast;
+window.save = save; window.esc=esc; window.showToast=showToast; window.liPlano=function(){return {ate:PLANO.ate,tipo:PLANO.tipo,trial:trialRestante(),expirou:(PLANO.ate>0&&PLANO.ate<=Date.now())||(PLANO.ate===0&&trialRestante()===0)};};
 
 async function load() {
   if (!currentUser) return;
@@ -2736,5 +2736,6 @@ window._isNative = !!(window.Capacitor && window.Capacitor.isNative);
 </script>
 <script src="agenda.js" defer></script>
 <script src="i18n.js" defer></script>
+<script src="notify.js" defer></script>
 </body>
 </html>

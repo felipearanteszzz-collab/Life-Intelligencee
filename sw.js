@@ -10,3 +10,12 @@ self.addEventListener('fetch',e=>{
   if(u.hostname.includes('fonts.g')){e.respondWith(caches.match(r).then(h=>h||fetch(r).then(res=>{const c=res.clone();caches.open(CACHE_NAME).then(k=>k.put(r,c));return res;})));return;}
   e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(CACHE_NAME).then(k=>k.put(r,c));}return res;}).catch(()=>caches.match(r).then(h=>h||caches.match('./index.html'))));
 });
+
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) { if ('focus' in c) return c.focus(); }
+    return self.clients.openWindow('./');
+  }));
+});
