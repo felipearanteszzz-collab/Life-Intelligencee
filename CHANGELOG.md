@@ -1,5 +1,11 @@
 # Registro de alterações — life.intelligence
 
+## 2026-12-09 — v6.6 (Idiomas)
+- Novo seletor de idioma 🌐 (canto inferior esquerdo): Português, English, Español, Français, Italiano. Detecta o idioma do aparelho e lembra a escolha.
+- Arquivo novo i18n.js traduz a interface em tempo real, sem mexer na lógica do app. Termos/Privacidade completos só em português e inglês (es/fr/it mostram inglês).
+- agenda.js: rótulo "Início" do horário virou "Começo" (para não conflitar com a aba Início).
+- Para desfazer: remover a linha <script src="i18n.js"> do index.html (ou restaurar o commit v6.5).
+
 ## 2026-12-09 — v6.5 (Agenda)
 - Nova aba Agenda: Semana (grade de horas estilo Google Agenda), Hoje (blocos do dia, marcar feito, Modo Foco) e Quadro (A fazer / Fazendo / Feito, estilo Notion).
 - Blocos com categorias, repetição semanal, "só este dia", modelos prontos (dia de escola, estudo, treino) e gráfico de equilíbrio do tempo.

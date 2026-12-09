@@ -243,7 +243,7 @@
     m.innerHTML = '<div class="modal"><div class="modal-title" id="agMT">Novo bloco</div>' +
       '<div class="field"><label>O que você vai fazer?</label><input type="text" id="agT" maxlength="60" placeholder="Ex: Estudar matemática" style="width:100%;padding:12px"></div>' +
       '<div class="field"><label>Categoria</label><div class="ag-chips" id="agC"></div></div>' +
-      '<div class="ag-row2"><div class="field"><label>Dia</label><input type="date" id="agD" style="width:100%;padding:10px"></div><div class="field"><label>Início</label><input type="time" id="agA" style="width:100%;padding:10px"></div><div class="field"><label>Fim</label><input type="time" id="agB" style="width:100%;padding:10px"></div></div>' +
+      '<div class="ag-row2"><div class="field"><label>Dia</label><input type="date" id="agD" style="width:100%;padding:10px"></div><div class="field"><label>Começo</label><input type="time" id="agA" style="width:100%;padding:10px"></div><div class="field"><label>Fim</label><input type="time" id="agB" style="width:100%;padding:10px"></div></div>' +
       '<div class="field"><label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="agR" style="width:auto"> Repetir toda semana neste dia</label></div>' +
       '<div class="modal-footer" style="flex-wrap:wrap;gap:8px"><button class="btn btn-ghost" id="agDel" style="display:none" onclick="AG.apagar()">Excluir</button><button class="btn btn-ghost" id="agDel1" style="display:none" onclick="AG.apagar(true)">Só este dia</button><button class="btn btn-ghost" onclick="AG.fechar()">Cancelar</button><button class="btn" onclick="AG.salvar()">Salvar</button></div></div>';
     document.body.appendChild(m);
