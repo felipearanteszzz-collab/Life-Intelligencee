@@ -1,5 +1,12 @@
 # Registro de alterações — life.intelligence
 
+## 2026-12-12 — v6.8 (Jurídico e acessibilidade)
+- Novos textos: Termos de Uso, Política de Privacidade (LGPD), Política de Reembolso e Política de Cookies; links nas telas de login e em Config.
+- Aviso informativo de armazenamento (o app não usa cookies de análise nem de publicidade).
+- Acessibilidade: navegação por teclado em itens clicáveis, foco visível, Esc fecha janelas, foco preso nas janelas, rótulos para leitores de tela, link "pular para o conteúdo", respeita movimento reduzido.
+- Dados do responsável legal: editar o bloco LEGAL no topo de legal.js.
+- Para reverter: remover a linha legal.js do index.html.
+
 ## 2026-12-09 — v6.7 (Notificações)
 - Central de avisos (sino): reunião 30 min antes e na hora, eventos da Agenda, lembretes do dia, plano/teste Pro expirando.
 - Notificação do aparelho quando o app está aberto (permissão opcional). Push com celular bloqueado: próxima etapa.
